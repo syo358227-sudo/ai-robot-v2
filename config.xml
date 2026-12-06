@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="floating.one.ziro.tiktok" version="2.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+  <name>AI Robot V2 (Rekonstruksi)</name>
+  <description>Rekonstruksi aplikasi dari aset APK yang tersedia.</description>
+  <author email="" href="">Reconstructed project</author>
+  <content src="index.html" />
+  <access origin="*" />
+  <allow-intent href="http://*/*" />
+  <allow-intent href="https://*/*" />
+  <preference name="AndroidXEnabled" value="true" />
+  <preference name="DisallowOverscroll" value="true" />
+  <preference name="Fullscreen" value="false" />
+  <preference name="Orientation" value="default" />
+  <feature name="LightToolsAccessibility">
+    <param name="android-package" value="floating.one.ziro.tiktok.LightToolsPlugin" />
+  </feature>
+  <plugin name="cordova-plugin-inappbrowser" spec="^7.0.0" />
+  <platform name="android">
+    <preference name="AndroidWindowSplashScreenBackground" value="#0a0e27" />
+  </platform>
+</widget>

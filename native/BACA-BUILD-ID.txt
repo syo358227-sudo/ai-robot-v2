@@ -1,0 +1,13 @@
+Build APK dengan kode native (bubble + accessibility + Mode Asisten)
+
+1. Buat repository GitHub (privat), unggah seluruh isi folder ini (termasuk folder .github).
+2. Tab Actions -> "Build Android debug APK" -> Run workflow.
+3. Selesai: unduh artifact "ai-robot-v2-reconstructed-debug-apk". Jika gagal, unduh artifact "build-log" dan kirim ke chat.
+4. Sebelum memasang: HAPUS aplikasi asli dari HP. Build ini memakai id floating.one.ziro.tiktok (sama dengan aslinya),
+   tetapi tanda tangannya berbeda sehingga tidak bisa menimpa.
+5. Aktifkan layanan aksesibilitas, lalu buka Asisten Layar -> Mulai.
+
+PERHATIAN
+- Kode native berasal dari JADX dan belum pernah dikompilasi. Error kompilasi yang tersisa wajar; kirim build.log untuk diperbaiki.
+- Tanpa resource asli (native/android/apk-resources), ikon bubble berupa lingkaran putih placeholder.
+- Auto click tidak ada di build ini.

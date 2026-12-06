@@ -1,0 +1,19 @@
+Patch native Mode Asisten (scan layar otomatis, bisa dihentikan)
+
+Isi:
+- native-assist.patch  : diff terhadap hasil JADX (floating/one/ziro/tiktok/*.java)
+- patched-sources/     : 2 file hasil patch (LightToolsAccessibilityService.java, MainActivity.java)
+
+Yang ditambah (tidak ada auto click):
+- Service: startAssistScan(detik) / stopAssistScan(): baca teks layar berkala, kirim hanya jika berubah,
+  tanpa startActivity (app tidak ditarik ke depan). Berhenti otomatis setelah 5 menit tanpa teks baru.
+  Toast tampil saat mulai dan berhenti. Field password dilewati.
+- Paket yang tidak pernah discan: systemui, bank/dana/ovo/gopay/wallet/authenticator/otp/password,
+  whatsapp/telegram/messaging/messenger/signal, exam/cbt/ujian/safeexam, dan app ini sendiri.
+  Tambahan dari pengguna: AndroidBridge.setAssistExcluded("paket1,paket2").
+- JS bridge baru di MainActivity.NativeBridge: startAutoScan(detik), stopAutoScan(), isAutoScanning(), setAssistExcluded(csv).
+
+CATATAN:
+- Hasil JADX bukan source asli dan belum pernah dikompilasi di sini. Terapkan ke project Android yang
+  sudah bisa dibuild, lalu build dan uji di perangkat.
+- Service aksesibilitas harus aktif. Belum diuji apakah WebView tetap jalan saat app di latar belakang.

@@ -1,0 +1,239 @@
+diff -ru orig/one/ziro/tiktok/LightToolsAccessibilityService.java patched/one/ziro/tiktok/LightToolsAccessibilityService.java
+--- orig/one/ziro/tiktok/LightToolsAccessibilityService.java	2026-12-06 23:13:33.647006368 +0000
++++ patched/one/ziro/tiktok/LightToolsAccessibilityService.java	2026-12-06 23:13:33.743441730 +0000
+@@ -262,6 +262,7 @@
+     @Override // android.app.Service
+     public void onDestroy() {
+         super.onDestroy();
++        stopAssistScanInternal();
+         stopBubbleWatchdog();
+         BubbleManager bubbleManager = this.bubbleManager;
+         if (bubbleManager != null) {
+@@ -286,6 +287,166 @@
+         }
+     }
+ 
++    // ===== Mode Asisten: scan layar berkala. Dimulai & dihentikan oleh pengguna. =====
++    private Handler assistHandler;
++    private Runnable assistTick;
++    private boolean assistOn = false;
++    private int assistLastHash = 0;
++    private long assistIntervalMs = 4000L;
++    private long assistLastChangeAt = 0L;
++    private static final long ASSIST_IDLE_STOP_MS = 300000L;
++    private static final int ASSIST_MAX_CHARS = 6000;
++    // Paket yang TIDAK PERNAH discan (pencocokan substring, huruf kecil). Pengguna bisa menambah lewat setAssistExcluded().
++    private static final String[] ASSIST_DEFAULT_BLOCK = {
++        "systemui", "bank", "dana", "ovo", "gopay", "shopeepay", "wallet", "authenticator", "otp", "password",
++        "whatsapp", "telegram", "messaging", "messenger", "signal",
++        "exam", "cbt", "ujian", "safeexam", "ch.ethz.seb"
++    };
++
++    public boolean isAssistScanning() {
++        return assistOn;
++    }
++
++    public void startAssistScan(int i) {
++        if (i < 2) {
++            i = 2;
++        }
++        if (i > 60) {
++            i = 60;
++        }
++        stopAssistScanInternal();
++        this.assistIntervalMs = i * 1000L;
++        this.assistOn = true;
++        this.assistLastHash = 0;
++        this.assistLastChangeAt = System.currentTimeMillis();
++        this.assistHandler = new Handler(Looper.getMainLooper());
++        this.assistTick = new Runnable() {
++            @Override
++            public void run() {
++                LightToolsAccessibilityService.this.assistTickRun();
++            }
++        };
++        this.assistHandler.postDelayed(this.assistTick, 800L);
++        Toast.makeText(this, "Asisten scan layar AKTIF", 0).show();
++        Log.i(TAG, "Assist scan started, interval=" + this.assistIntervalMs);
++    }
++
++    public void stopAssistScan() {
++        boolean z = this.assistOn;
++        stopAssistScanInternal();
++        if (z) {
++            Toast.makeText(this, "Asisten scan layar berhenti", 0).show();
++        }
++    }
++
++    private void stopAssistScanInternal() {
++        this.assistOn = false;
++        Handler handler = this.assistHandler;
++        if (handler != null) {
++            handler.removeCallbacksAndMessages(null);
++            this.assistHandler = null;
++        }
++        this.assistTick = null;
++    }
++
++    private void assistTickRun() {
++        if (!this.assistOn) {
++            return;
++        }
++        try {
++            String strCollectAssistText = collectAssistText();
++            long jCurrentTimeMillis = System.currentTimeMillis();
++            if (strCollectAssistText.length() > 0 && strCollectAssistText.hashCode() != this.assistLastHash) {
++                this.assistLastHash = strCollectAssistText.hashCode();
++                this.assistLastChangeAt = jCurrentTimeMillis;
++                MainActivity.deliverAssistText(strCollectAssistText);
++            } else if (jCurrentTimeMillis - this.assistLastChangeAt > ASSIST_IDLE_STOP_MS) {
++                stopAssistScan();
++                return;
++            }
++        } catch (Throwable th) {
++            Log.w(TAG, "assistTick error", th);
++        }
++        Handler handler = this.assistHandler;
++        if (handler == null || !this.assistOn) {
++            return;
++        }
++        handler.postDelayed(this.assistTick, this.assistIntervalMs);
++    }
++
++    private boolean isAssistBlocked(CharSequence charSequence) {
++        if (charSequence == null) {
++            return true;
++        }
++        String lowerCase = charSequence.toString().toLowerCase();
++        if (lowerCase.equals(getPackageName().toLowerCase())) {
++            return true;
++        }
++        for (String str : ASSIST_DEFAULT_BLOCK) {
++            if (lowerCase.contains(str)) {
++                return true;
++            }
++        }
++        String string = getSharedPreferences("lighttools_prefs", 0).getString("assist_excluded", "");
++        if (string != null) {
++            for (String str2 : string.split(",")) {
++                String strTrim = str2.trim().toLowerCase();
++                if (!strTrim.isEmpty() && lowerCase.contains(strTrim)) {
++                    return true;
++                }
++            }
++        }
++        return false;
++    }
++
++    private String collectAssistText() {
++        StringBuilder sb = new StringBuilder();
++        List<AccessibilityWindowInfo> windows = getWindows();
++        if (windows == null) {
++            return "";
++        }
++        for (AccessibilityWindowInfo accessibilityWindowInfo : windows) {
++            if (accessibilityWindowInfo != null && accessibilityWindowInfo.getType() != 4) {
++                AccessibilityNodeInfo root = accessibilityWindowInfo.getRoot();
++                if (root != null) {
++                    if (!isAssistBlocked(root.getPackageName())) {
++                        collectAssistNode(root, sb, 0, new int[]{0});
++                    }
++                    root.recycle();
++                }
++            }
++            if (sb.length() >= ASSIST_MAX_CHARS) {
++                break;
++            }
++        }
++        String strTrim = sb.toString().trim();
++        return strTrim.length() > ASSIST_MAX_CHARS ? strTrim.substring(0, ASSIST_MAX_CHARS) : strTrim;
++    }
++
++    private void collectAssistNode(AccessibilityNodeInfo accessibilityNodeInfo, StringBuilder sb, int i, int[] iArr) {
++        if (accessibilityNodeInfo == null || i > 40 || iArr[0] > 1500 || sb.length() >= ASSIST_MAX_CHARS) {
++            return;
++        }
++        iArr[0] = iArr[0] + 1;
++        if (!accessibilityNodeInfo.isVisibleToUser()) {
++            return;
++        }
++        if (!accessibilityNodeInfo.isPassword()) {
++            CharSequence text = accessibilityNodeInfo.getText();
++            if (text != null && text.length() > 0) {
++                sb.append(text).append('\n');
++            }
++        }
++        int childCount = accessibilityNodeInfo.getChildCount();
++        for (int i2 = 0; i2 < childCount; i2++) {
++            AccessibilityNodeInfo child = accessibilityNodeInfo.getChild(i2);
++            if (child != null) {
++                collectAssistNode(child, sb, i + 1, iArr);
++                child.recycle();
++            }
++        }
++    }
++
+     public static boolean isEnabled() {
+         return instance != null;
+     }
+diff -ru orig/one/ziro/tiktok/MainActivity.java patched/one/ziro/tiktok/MainActivity.java
+--- orig/one/ziro/tiktok/MainActivity.java	2026-12-06 23:13:33.647243221 +0000
++++ patched/one/ziro/tiktok/MainActivity.java	2026-12-06 23:13:33.743763301 +0000
+@@ -41,6 +41,12 @@
+     private static String pendingFeature;
+     private static String pendingTarget;
+     private static String pendingText;
++
++    /* Dipanggil service saat Mode Asisten menghasilkan teks baru (tanpa membuka/menarik app ke depan). */
++    public static void deliverAssistText(String str) {
++        pendingText = str;
++        pendingTarget = "assist";
++    }
+     private boolean bridgeReady = false;
+ 
+     private static boolean _v() {
+@@ -266,6 +272,44 @@
+         }
+ 
+         @JavascriptInterface
++        public String startAutoScan(String str) {
++            LightToolsAccessibilityService lightToolsAccessibilityService = LightToolsAccessibilityService.getInstance();
++            if (lightToolsAccessibilityService == null) {
++                return "error: Service aksesibilitas belum aktif";
++            }
++            int i = 4;
++            try {
++                i = Integer.parseInt(str.trim());
++            } catch (Exception unused) {
++            }
++            lightToolsAccessibilityService.startAssistScan(i);
++            return "ok";
++        }
++
++        @JavascriptInterface
++        public String stopAutoScan() {
++            LightToolsAccessibilityService lightToolsAccessibilityService = LightToolsAccessibilityService.getInstance();
++            if (lightToolsAccessibilityService != null) {
++                lightToolsAccessibilityService.stopAssistScan();
++            }
++            MainActivity.pendingText = null;
++            MainActivity.pendingTarget = null;
++            return "ok";
++        }
++
++        @JavascriptInterface
++        public String isAutoScanning() {
++            LightToolsAccessibilityService lightToolsAccessibilityService = LightToolsAccessibilityService.getInstance();
++            return (lightToolsAccessibilityService == null || !lightToolsAccessibilityService.isAssistScanning()) ? "0" : "1";
++        }
++
++        @JavascriptInterface
++        public String setAssistExcluded(String str) {
++            MainActivity.this.getSharedPreferences("lighttools_prefs", 0).edit().putString("assist_excluded", str == null ? "" : str).apply();
++            return "ok";
++        }
++
++        @JavascriptInterface
+         public String getPendingAction() {
+             if (MainActivity.pendingText != null && MainActivity.pendingTarget != null) {
+                 try {

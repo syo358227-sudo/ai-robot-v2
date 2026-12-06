@@ -1,0 +1,24 @@
+{
+  "name": "ai-robot-v2-reconstructed",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Reconstructed Cordova project from recoverable APK web assets",
+  "scripts": {
+    "verify": "bash tools/verify-project.sh",
+    "build:android": "cordova build android --debug"
+  },
+  "devDependencies": {
+    "cordova": "^12.0.0"
+  },
+  "dependencies": {
+    "cordova-plugin-inappbrowser": "^7.0.0"
+  },
+  "cordova": {
+    "platforms": [
+      "android"
+    ],
+    "plugins": {
+      "cordova-plugin-inappbrowser": {}
+    }
+  }
+}

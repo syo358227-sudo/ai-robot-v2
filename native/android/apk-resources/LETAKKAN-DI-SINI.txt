@@ -1,0 +1,6 @@
+Opsional (disarankan): hasil JADX dengan resource asli dari APK.
+Di Termux jalankan:
+  cd ~/jadx-bin && bin/jadx --no-src -d ~/native-res "$HOME/storage/downloads/ai robot v2 full fitur keyboard asli.apk"
+  cd ~/native-res/resources && zip -r ~/storage/downloads/apk-resources.zip AndroidManifest.xml res/xml res/drawable*
+Ekstrak isinya ke folder ini sehingga ada: AndroidManifest.xml dan res/ .
+Jika folder ini kosong, build memakai fallback-res (ikon placeholder + konfigurasi aksesibilitas standar).

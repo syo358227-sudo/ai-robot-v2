@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111321"><meta name="description" content="Quiz Ninja untuk belajar dan membahas soal latihan.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Quiz Ninja Mobile</title>
+<style>
+:root{color-scheme:dark;--bg:#10111b;--panel:#191b2a;--line:#343750;--muted:#a8acc4;--purple:#8b79f5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#202447 0,#10111b 55%);color:#f1f2fa;font:15px system-ui,-apple-system,sans-serif;min-height:100vh}
+header{padding:22px 17px 17px;text-align:center;border-bottom:1px solid #30334b;background:#171a2b}
+.logo{font-size:32px}h1{font-size:22px;margin:3px 0;color:#c9c0ff}.sub{font-size:12px;color:var(--muted)}
+main{max-width:680px;margin:auto;padding:16px 14px 40px}
+.card{background:rgba(25,27,42,.96);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:13px;box-shadow:0 8px 25px #0002}
+h2{font-size:16px;margin:0 0 12px;color:#d9d4ff}
+label{display:block;font-size:13px;color:#c0c3d8;margin:12px 0 6px}
+select,input,textarea{display:block;width:100%;border:1px solid #41445f;border-radius:10px;background:#101321;color:#f6f6ff;padding:12px;font:inherit;font-size:16px;min-height:46px}
+textarea{min-height:105px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid #8070ed;border-color:transparent}
+button{width:100%;min-height:48px;border:0;border-radius:11px;background:linear-gradient(135deg,#7967e8,#5b48c9);color:white;font-weight:700;font-size:15px;margin-top:12px}
+button.secondary{background:#30334b;color:#e1defe}button:disabled{opacity:.55}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.notice{border-left:3px solid #8b79f5;padding:10px 12px;background:#20233a;border-radius:7px;font-size:12px;line-height:1.5;color:#c8cbe0}
+#status{font-size:13px;color:#c5c0ff;min-height:20px;margin:10px 0}
+#answer{white-space:pre-wrap;line-height:1.6;background:#101321;border:1px solid #41445f;border-radius:10px;padding:13px;display:none;overflow-wrap:anywhere}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{margin-top:8px}
+footer{text-align:center;color:#81869f;font-size:11px;padding:8px}
+@media(min-width:600px){main{padding-top:24px}.card{padding:19px}}
+</style>
+</head>
+<body>
+<header><div class="logo">🥷</div><h1>QUIZ NINJA</h1><div class="sub">Mobile Study Assistant</div></header>
+<main>
+<section class="card">
+<h2>⚙️ Pengaturan AI</h2>
+<label for="provider">Penyedia AI</label>
+<select id="provider"><option value="openrouter">OpenRouter</option><option value="gemini">Google Gemini</option><option value="groq">Groq</option></select>
+<label for="apikey">API Key</label>
+<input id="apikey" type="password" autocomplete="off" placeholder="Tempel API key di sini">
+<div class="small">API key disimpan di penyimpanan browser pada perangkat ini. Jangan gunakan perangkat bersama.</div>
+<button id="save" class="secondary">Simpan pengaturan</button>
+</section>
+<section class="card">
+<h2>📝 Masukkan soal latihan</h2>
+<label for="question">Pertanyaan</label>
+<textarea id="question" placeholder="Ketik atau tempel soal latihan di sini..."></textarea>
+<label for="options">Pilihan jawaban (opsional, satu pilihan per baris)</label>
+<textarea id="options" placeholder="A. ...&#10;B. ...&#10;C. ..." style="min-height:85px"></textarea>
+<div class="actions"><button id="ask">Bahas soal</button><button id="clear" class="secondary">Bersihkan</button></div>
+<div id="status" role="status"></div>
+<div id="answer" aria-live="polite"></div>
+</section>
+<section class="card">
+<div class="notice">Gunakan untuk latihan dan belajar di luar ujian aktif. Aplikasi mobile ini tidak membaca halaman EXO CBT, tidak memilih jawaban di situs, dan tidak mengirim jawaban ke sistem ujian.</div>
+</section>
+<footer>Quiz Ninja Mobile • Bisa ditambahkan ke layar utama dari menu browser.</footer>
+</main>
+<script src="app.js"></script>
+</body></html>

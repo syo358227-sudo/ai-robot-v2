@@ -1,0 +1,9 @@
+{
+  "name": "Quiz Ninja Mobile",
+  "short_name": "Quiz Ninja",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#10111b",
+  "theme_color": "#111321",
+  "icons": []
+}

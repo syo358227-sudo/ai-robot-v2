@@ -1,0 +1,19 @@
+STATUS REKONSTRUKSI — 6 DESEMBER 2026
+
+[SELESAI] Ekstrak aset web dari APK sumber.
+[SELESAI] Pertahankan aset web asli; pemeriksaan byte-for-byte disediakan untuk file yang tidak menjadi titik integrasi.
+[SELESAI] Tambahkan Quiz Ninja sebagai aplikasi/jendela terpisah, dengan pintasan desktop dan Start Menu.
+[SELESAI] Inventaris awal simbol native di classes.dex: MainActivity, AndroidBridge, BubbleManager, FeatureOverlayManager, KeyboardOverlayManager, LightToolsAccessibilityService, dan BubbleReviveReceiver.
+[SELESAI] Tambahkan dokumentasi peta pemulihan native.
+[SELESAI] Tambahkan pemeriksaan sintaks JavaScript dan pemeriksaan preservasi aset.
+[SELESAI] Tambahkan workflow GitHub Actions untuk mencoba build APK debug pada runner Android.
+
+[BELUM] Dekompilasi dan pemulihan source Java/Kotlin dari bytecode classes.dex.
+[BELUM] Hubungkan ulang AndroidBridge/native plugin ke proyek Cordova hasil rekonstruksi.
+[BELUM] Uji Floating Bubble dan Accessibility di perangkat Android.
+[BELUM] Uji panel keyboard custom asli (bukan IME sistem) di perangkat Android.
+[BELUM] Build APK berhasil secara lokal; Android SDK/Gradle tidak tersedia di lingkungan ini.
+[BELUM] Jalankan workflow GitHub Actions; perlu repository GitHub dan eksekusi workflow.
+[BELUM] Uji seluruh fitur lama dan Quiz Ninja pada perangkat nyata.
+
+Catatan: bytecode native masih ditemukan di APK. Jangan menyatakan fitur native pulih atau APK selesai sebelum dekompilasi, integrasi, build, dan pengujian berhasil.
