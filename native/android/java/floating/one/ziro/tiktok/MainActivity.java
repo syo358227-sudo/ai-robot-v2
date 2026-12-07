@@ -506,6 +506,7 @@ public class MainActivity extends CordovaActivity {
                 sb.append(str);
                 return sharedPreferences.getBoolean(sb.toString(), true) ? "1" : "0";
             } catch (Exception unused) {
+                return "1";
             }
         }
 
@@ -669,6 +670,7 @@ public class MainActivity extends CordovaActivity {
                 }
                 return i;
             } catch (Exception unused) {
+                return i;
             }
         }
 
