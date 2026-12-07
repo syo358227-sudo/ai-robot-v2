@@ -536,6 +536,7 @@ public class KeyboardOverlayManager {
             }
             return true;
         } catch (Throwable unused) {
+            return true;
         }
     }
 
@@ -597,6 +598,7 @@ public class KeyboardOverlayManager {
             stopBackspaceRepeat();
             return true;
         } catch (Throwable unused) {
+            return true;
         }
     }
 
