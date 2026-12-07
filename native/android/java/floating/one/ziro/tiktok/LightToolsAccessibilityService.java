@@ -1,7 +1,7 @@
 package floating.one.ziro.tiktok;
 
 import android.accessibilityservice.AccessibilityService;
-import android.accessibilityservice.AccessibilityService$TakeScreenshotCallback;
+import android.accessibilityservice.AccessibilityService.TakeScreenshotCallback;
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -675,7 +675,7 @@ public class LightToolsAccessibilityService extends AccessibilityService {
     }
 
     /* JADX INFO: renamed from: floating.one.ziro.tiktok.LightToolsAccessibilityService$5, reason: invalid class name */
-    class AnonymousClass5 implements AccessibilityService$TakeScreenshotCallback {
+    class AnonymousClass5 implements TakeScreenshotCallback {
         final /* synthetic */ int val$attempt;
         final /* synthetic */ int val$bottom;
         final /* synthetic */ boolean[] val$callbackFired;
@@ -697,13 +697,11 @@ public class LightToolsAccessibilityService extends AccessibilityService {
         public void onSuccess(AccessibilityService.ScreenshotResult screenshotResult) {
             Throwable th;
             Bitmap bitmap;
-            final Bitmap bitmap2;
+            Bitmap bitmap2;
             String str;
             this.val$callbackFired[0] = true;
             Log.i(LightToolsAccessibilityService.TAG, "takeScreenshot onSuccess attempt=" + this.val$attempt);
             HardwareBuffer hardwareBuffer = null;
-            bitmapCopy = null;
-            bitmapCopy = null;
             Bitmap bitmapCopy = null;
             try {
                 HardwareBuffer hardwareBuffer2 = screenshotResult.getHardwareBuffer();
@@ -777,9 +775,11 @@ public class LightToolsAccessibilityService extends AccessibilityService {
             } catch (Throwable th4) {
                 th = th4;
                 bitmap = null;
+                bitmap2 = null;
             }
-            if (bitmap2 != null) {
-                Log.i(LightToolsAccessibilityService.TAG, "Screenshot safe: " + bitmap2.getWidth() + "x" + bitmap2.getHeight() + " config=" + bitmap2.getConfig());
+            final Bitmap bitmapFinal = bitmap2;
+            if (bitmapFinal != null) {
+                Log.i(LightToolsAccessibilityService.TAG, "Screenshot safe: " + bitmapFinal.getWidth() + "x" + bitmapFinal.getHeight() + " config=" + bitmapFinal.getConfig());
                 final int i = this.val$left;
                 final int i2 = this.val$top;
                 final int i3 = this.val$right;
@@ -788,7 +788,7 @@ public class LightToolsAccessibilityService extends AccessibilityService {
                 new Thread(new Runnable() { // from class: floating.one.ziro.tiktok.LightToolsAccessibilityService$5$$ExternalSyntheticLambda8
                     @Override // java.lang.Runnable
                     public final void run() {
-                        m268x5e3366ee(i, i2, i3, bitmap2, i4, str3);
+                        m268x5e3366ee(i, i2, i3, bitmapFinal, i4, str3);
                     }
                 }).start();
                 return;

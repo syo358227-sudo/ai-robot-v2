@@ -8,7 +8,6 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.ImageDecoder;
-import android.graphics.ImageDecoder$OnHeaderDecodedListener;
 import android.graphics.Matrix;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.Camera;
@@ -502,18 +501,16 @@ public class FeatureOverlayManager {
     }
 
     static /* synthetic */ void lambda$loadImageAsync$3(final int i, final int[] iArr, Context context, Uri uri, final int i2, final ImageView imageView, final View view) {
-        final String str;
-        final Bitmap bitmap;
-        Bitmap bitmapDecodeStream;
-        String str2;
         if (i != iArr[0]) {
             Log.d(TAG, "loadImageAsync cancelled (pre-decode) token=" + i);
             return;
         }
-        Bitmap bitmap2 = null;
+        Bitmap decodedBitmap = null;
+        String decodeError = null;
         try {
             if (Build.VERSION.SDK_INT >= 28) {
-                bitmapDecodeStream = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.getContentResolver(), uri), new ImageDecoder$OnHeaderDecodedListener() { // from class: floating.one.ziro.tiktok.FeatureOverlayManager.3
+                decodedBitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.getContentResolver(), uri), new ImageDecoder.OnHeaderDecodedListener() {
+                    @Override
                     public void onHeaderDecoded(ImageDecoder imageDecoder, ImageDecoder.ImageInfo imageInfo, ImageDecoder.Source source) {
                         int width = imageInfo.getSize().getWidth();
                         int height = imageInfo.getSize().getHeight();
@@ -522,35 +519,19 @@ public class FeatureOverlayManager {
                         imageDecoder.setMemorySizePolicy(0);
                     }
                 });
-                try {
-                    StringBuilder sb = new StringBuilder("ImageDecoder OK: ");
-                    sb.append(uri);
-                    sb.append(" -> ");
-                    if (bitmapDecodeStream != null) {
-                        str2 = bitmapDecodeStream.getWidth() + "x" + bitmapDecodeStream.getHeight();
-                    } else {
-                        str2 = "null";
-                    }
-                    sb.append(str2);
-                    Log.d(TAG, sb.toString());
-                } catch (Throwable th) {
-                    th = th;
-                    bitmap2 = bitmapDecodeStream;
-                    Log.e(TAG, "loadImageAsync FAILED: " + uri, th);
-                    str = th.getClass().getSimpleName() + ": " + th.getMessage();
-                    bitmap = bitmap2;
-                }
+                Log.d(TAG, "ImageDecoder OK: " + uri + " -> " + (decodedBitmap != null ? decodedBitmap.getWidth() + "x" + decodedBitmap.getHeight() : "null"));
             } else {
                 BitmapFactory.Options options = new BitmapFactory.Options();
                 options.inSampleSize = 8;
                 options.inPreferredConfig = Bitmap.Config.RGB_565;
-                bitmapDecodeStream = BitmapFactory.decodeStream(context.getContentResolver().openInputStream(uri), null, options);
+                decodedBitmap = BitmapFactory.decodeStream(context.getContentResolver().openInputStream(uri), null, options);
             }
-            bitmap = bitmapDecodeStream;
-            str = null;
-        } catch (Throwable th2) {
-            th = th2;
+        } catch (Throwable th) {
+            Log.e(TAG, "loadImageAsync FAILED: " + uri, th);
+            decodeError = th.getClass().getSimpleName() + ": " + th.getMessage();
         }
+        final Bitmap bitmap = decodedBitmap;
+        final String str = decodeError;
         if (i != iArr[0]) {
             Log.d(TAG, "loadImageAsync cancelled (post-decode) token=" + i);
             if (bitmap != null) {
@@ -892,7 +873,7 @@ public class FeatureOverlayManager {
     }
 
     /* JADX INFO: renamed from: floating.one.ziro.tiktok.FeatureOverlayManager$7, reason: invalid class name */
-    class AnonymousClass7 implements Camera.PictureCallback {
+    static class AnonymousClass7 implements Camera.PictureCallback {
         final /* synthetic */ boolean[] val$aiPageReady;
         final /* synthetic */ WebView val$aiWebView;
         final /* synthetic */ View val$photoBtn;
@@ -913,7 +894,7 @@ public class FeatureOverlayManager {
                 try {
                     if (bArr.length != 0) {
                         Log.i(FeatureOverlayManager.TAG, "Photo taken: " + bArr.length + " bytes");
-                        final String str = null;
+                        String str = null;
                         try {
                             BitmapFactory.Options options = new BitmapFactory.Options();
                             options.inSampleSize = 4;
@@ -970,10 +951,11 @@ public class FeatureOverlayManager {
                             Handler handler2 = new Handler(Looper.getMainLooper());
                             final boolean[] zArr = this.val$aiPageReady;
                             final WebView webView = this.val$aiWebView;
+                            final String photoStr = str;
                             handler2.post(new Runnable() { // from class: floating.one.ziro.tiktok.FeatureOverlayManager$7$$ExternalSyntheticLambda1
                                 @Override // java.lang.Runnable
                                 public final void run() {
-                                    FeatureOverlayManager.AnonymousClass7.lambda$onPictureTaken$0(zArr, webView, str);
+                                    FeatureOverlayManager.AnonymousClass7.lambda$onPictureTaken$0(zArr, webView, photoStr);
                                 }
                             });
                         }
@@ -1288,20 +1270,20 @@ public class FeatureOverlayManager {
                                 try {
                                     List<Camera.Size> supportedPictureSizes = parameters.getSupportedPictureSizes();
                                     if (supportedPictureSizes != null && !supportedPictureSizes.isEmpty()) {
-                                        Camera.Size size4 = camera;
+                                        Camera.Size size4 = null;
                                         for (Camera.Size size5 : supportedPictureSizes) {
-                                            if (size5.width <= 1920 && size5.height <= 1080 && (size4 == 0 || size5.width * size5.height > size4.width * size4.height)) {
+                                            if (size5.width <= 1920 && size5.height <= 1080 && (size4 == null || size5.width * size5.height > size4.width * size4.height)) {
                                                 size4 = size5;
                                             }
                                         }
-                                        if (size4 == 0) {
+                                        if (size4 == null) {
                                             for (Camera.Size size6 : supportedPictureSizes) {
-                                                if (size4 == 0 || size6.width * size6.height < size4.width * size4.height) {
+                                                if (size4 == null || size6.width * size6.height < size4.width * size4.height) {
                                                     size4 = size6;
                                                 }
                                             }
                                         }
-                                        if (size4 != 0) {
+                                        if (size4 != null) {
                                             parameters.setPictureSize(size4.width, size4.height);
                                             Log.i(TAG, "Picture size set: " + size4.width + "x" + size4.height);
                                             supportedSceneModes = parameters.getSupportedSceneModes();
@@ -1393,7 +1375,6 @@ public class FeatureOverlayManager {
                                     Log.w(TAG, "Picture size set failed: " + th6.getMessage());
                                 }
                             } catch (Throwable th7) {
-                                th = th7;
                                 camera = null;
                             }
                             try {
@@ -1431,8 +1412,7 @@ public class FeatureOverlayManager {
                         Log.e(TAG, "getNumberOfCameras crashed", th10);
                     }
                 } catch (Throwable th11) {
-                    th = th11;
-                    Log.e(TAG, "openBackCamera CRASH prevented", th);
+                    Log.e(TAG, "openBackCamera CRASH prevented", th11);
                     Camera camera2 = sLegacyCamera;
                     if (camera2 != null) {
                         camera2.release();
@@ -1442,7 +1422,6 @@ public class FeatureOverlayManager {
             } catch (Throwable unused5) {
             }
         } catch (Throwable th12) {
-            th = th12;
         }
     }
 

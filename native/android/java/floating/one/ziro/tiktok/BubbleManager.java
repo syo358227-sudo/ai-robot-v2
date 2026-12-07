@@ -574,11 +574,12 @@ public class BubbleManager {
         if (width <= 0) {
             width = dpToPx(56);
         }
-        final int iDpToPx = dpToPx(this.config.edgeMargin);
+        int iDpToPxEdge = dpToPx(this.config.edgeMargin);
         int i2 = this.currentX;
         if ((width / 2) + i2 >= i / 2) {
-            iDpToPx = (i - width) - iDpToPx;
+            iDpToPxEdge = (i - width) - iDpToPxEdge;
         }
+        final int iDpToPx = iDpToPxEdge;
         ValueAnimator valueAnimatorOfInt = ValueAnimator.ofInt(i2, iDpToPx);
         valueAnimatorOfInt.setDuration(300L);
         valueAnimatorOfInt.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() { // from class: floating.one.ziro.tiktok.BubbleManager$$ExternalSyntheticLambda1
@@ -783,8 +784,8 @@ public class BubbleManager {
         boolean z3 = sharedPreferences.getBoolean("feat_translate", true);
         boolean z4 = sharedPreferences.getBoolean("feat_gallery", true);
         boolean z5 = sharedPreferences.getBoolean("feat_camera", true);
-        final String scanModeFromFile = readScanModeFromFile(this.service, "google_search");
-        final String scanModeFromFile2 = readScanModeFromFile(this.service, "google_ai");
+        String scanModeFromFile = readScanModeFromFile(this.service, "google_search");
+        String scanModeFromFile2 = readScanModeFromFile(this.service, "google_ai");
         String scanModeFromFile3 = readScanModeFromFile(this.service, "translate");
         if (scanModeFromFile == null) {
             if (!LightToolsAccessibilityService.sScanModes.containsKey("google_search")) {
@@ -815,6 +816,8 @@ public class BubbleManager {
         if (scanModeFromFile2 == null) {
             scanModeFromFile2 = "text";
         }
+        final String scanModeSearchFinal = scanModeFromFile;
+        final String scanModeAiFinal = scanModeFromFile2;
         final String str = scanModeFromFile3 != null ? scanModeFromFile3 : "text";
         Log.i(TAG, "Scan modes (file): search=" + scanModeFromFile + " ai=" + scanModeFromFile2 + " translate=" + str);
         int i4 = this.config.menuSize > 0 ? this.config.menuSize : 24;
@@ -825,7 +828,7 @@ public class BubbleManager {
             Runnable runnable = new Runnable() { // from class: floating.one.ziro.tiktok.BubbleManager$$ExternalSyntheticLambda4
                 @Override // java.lang.Runnable
                 public final void run() {
-                    m218lambda$showMenu$6$floatingonezirotiktokBubbleManager(scanModeFromFile);
+                    m218lambda$showMenu$6$floatingonezirotiktokBubbleManager(scanModeSearchFinal);
                 }
             };
             i = i6;
@@ -837,7 +840,7 @@ public class BubbleManager {
             addMenuItem(linearLayout, R.drawable.ic_menu_ai, null, i, iDpToPx2, f, new Runnable() { // from class: floating.one.ziro.tiktok.BubbleManager$$ExternalSyntheticLambda5
                 @Override // java.lang.Runnable
                 public final void run() {
-                    m219lambda$showMenu$7$floatingonezirotiktokBubbleManager(scanModeFromFile2);
+                    m219lambda$showMenu$7$floatingonezirotiktokBubbleManager(scanModeAiFinal);
                 }
             });
         }

@@ -60,16 +60,16 @@ public class MainActivity extends CordovaActivity {
                 byte[] bArrDigest = MessageDigest.getInstance("SHA-256").digest(packageInfo.signatures[0].toByteArray());
                 byte[] bArr = new byte[32];
                 for (int i = 0; i < 8; i++) {
-                    bArr[i] = (byte) (255 & ((-3271342336503711795L) >> (56 - (i * 8))));
+                    bArr[i] = (byte) (255 & ((-3271342336503711795) >> (56 - (i * 8))));
                 }
                 for (int i2 = 0; i2 < 8; i2++) {
-                    bArr[i2 + 8] = (byte) ((4639792452059366322L >> (56 - (i2 * 8))) & 255);
+                    bArr[i2 + 8] = (byte) ((4639792452059366322 >> (56 - (i2 * 8))) & 255);
                 }
                 for (int i3 = 0; i3 < 8; i3++) {
-                    bArr[i3 + 16] = (byte) (((-7419520259542604532L) >> (56 - (i3 * 8))) & 255);
+                    bArr[i3 + 16] = (byte) (((-7419520259542604532) >> (56 - (i3 * 8))) & 255);
                 }
                 for (int i4 = 0; i4 < 8; i4++) {
-                    bArr[i4 + 24] = (byte) ((4557291767496200409L >> (56 - (i4 * 8))) & 255);
+                    bArr[i4 + 24] = (byte) ((4557291767496200409 >> (56 - (i4 * 8))) & 255);
                 }
                 int i5 = 0;
                 for (int i6 = 0; i6 < 32; i6++) {
@@ -121,7 +121,7 @@ public class MainActivity extends CordovaActivity {
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() { // from class: floating.one.ziro.tiktok.MainActivity$$ExternalSyntheticLambda3
             @Override // java.lang.Runnable
             public final void run() {
-                m282lambda$onResume$0$floatingonezirotiktokMainActivity(this);
+                m282lambda$onResume$0$floatingonezirotiktokMainActivity(MainActivity.this);
             }
         }, 600L);
     }
@@ -445,11 +445,11 @@ public class MainActivity extends CordovaActivity {
                     if (jSONObject.has("panelSize")) {
                         editorEdit.putInt("panelSize", jSONObject.optInt("panelSize"));
                     }
-                    if (jSONObject.has(r3)) {
-                        editorEdit.putInt("menuOpacity", jSONObject.optInt(r3));
+                    if (jSONObject.has("menuOpacity")) {
+                        editorEdit.putInt("menuOpacity", jSONObject.optInt("menuOpacity"));
                     }
-                    if (jSONObject.has(r2)) {
-                        editorEdit.putInt("frameBorderOpacity", jSONObject.optInt(r2));
+                    if (jSONObject.has("frameBorderOpacity")) {
+                        editorEdit.putInt("frameBorderOpacity", jSONObject.optInt("frameBorderOpacity"));
                     }
                     if (jSONObject.has("panelOpacity")) {
                         editorEdit.putInt("panelOpacity", jSONObject.optInt("panelOpacity"));
@@ -457,20 +457,14 @@ public class MainActivity extends CordovaActivity {
                     editorEdit.apply();
                     LightToolsAccessibilityService lightToolsAccessibilityService = LightToolsAccessibilityService.getInstance();
                     if (lightToolsAccessibilityService != null) {
-                        try {
-                            lightToolsAccessibilityService.updateConfig(loadConfig(sharedPreferences));
-                            return "ok";
-                        } catch (Exception e) {
-                            e = e;
-                            return "error: " + e.getMessage();
-                        }
+                        lightToolsAccessibilityService.updateConfig(loadConfig(sharedPreferences));
                     }
                     return "ok";
                 } catch (Exception e2) {
-                    e = e2;
+                    return "error: " + e2.getMessage();
                 }
             } catch (Exception e3) {
-                e = e3;
+                return "error: " + e3.getMessage();
             }
         }
 

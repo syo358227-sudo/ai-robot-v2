@@ -79,8 +79,6 @@ public class LightToolsPlugin extends CordovaPlugin {
                     callbackContext.error("Unknown action: " + str);
                     return true;
             }
-            Log.e(TAG, "Fatal error in " + str, e);
-            callbackContext.error("Fatal: " + e.getMessage());
             return true;
         } catch (Exception e2) {
             Log.e(TAG, "Fatal error in " + str, e2);
