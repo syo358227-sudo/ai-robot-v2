@@ -60,16 +60,16 @@ public class MainActivity extends CordovaActivity {
                 byte[] bArrDigest = MessageDigest.getInstance("SHA-256").digest(packageInfo.signatures[0].toByteArray());
                 byte[] bArr = new byte[32];
                 for (int i = 0; i < 8; i++) {
-                    bArr[i] = (byte) (255 & ((-3271342336503711795) >> (56 - (i * 8))));
+                    bArr[i] = (byte) (255 & ((-3271342336503711795L) >> (56 - (i * 8))));
                 }
                 for (int i2 = 0; i2 < 8; i2++) {
-                    bArr[i2 + 8] = (byte) ((4639792452059366322 >> (56 - (i2 * 8))) & 255);
+                    bArr[i2 + 8] = (byte) ((4639792452059366322L >> (56 - (i2 * 8))) & 255);
                 }
                 for (int i3 = 0; i3 < 8; i3++) {
-                    bArr[i3 + 16] = (byte) (((-7419520259542604532) >> (56 - (i3 * 8))) & 255);
+                    bArr[i3 + 16] = (byte) (((-7419520259542604532L) >> (56 - (i3 * 8))) & 255);
                 }
                 for (int i4 = 0; i4 < 8; i4++) {
-                    bArr[i4 + 24] = (byte) ((4557291767496200409 >> (56 - (i4 * 8))) & 255);
+                    bArr[i4 + 24] = (byte) ((4557291767496200409L >> (56 - (i4 * 8))) & 255);
                 }
                 int i5 = 0;
                 for (int i6 = 0; i6 < 32; i6++) {
