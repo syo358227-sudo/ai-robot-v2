@@ -888,8 +888,8 @@ public class FeatureOverlayManager {
 
         @Override // android.hardware.Camera.PictureCallback
         public void onPictureTaken(byte[] bArr, Camera camera) {
-            Handler handler;
-            Runnable runnable;
+            Handler handler = null;
+            Runnable runnable = null;
             if (bArr != null) {
                 try {
                     if (bArr.length != 0) {
@@ -991,8 +991,10 @@ public class FeatureOverlayManager {
                         throw th5;
                     }
                 }
-                handler.post(runnable);
-                return;
+                if (handler != null && runnable != null) {
+                    handler.post(runnable);
+                    return;
+                }
             }
             Log.e(FeatureOverlayManager.TAG, "onPictureTaken: data null/empty");
             Handler handler4 = new Handler(Looper.getMainLooper());
